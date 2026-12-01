@@ -39,6 +39,7 @@ type Depense = {
   date: string
   description: string
   project: { id: string; title: string } | null
+  loan: { id: string; lenderName: string } | null
 }
 
 type Range = { from?: string; to?: string }
@@ -54,6 +55,17 @@ function formatDate(iso: string) {
 }
 
 const PAGE_SIZE = 20
+
+// Texte blanc ou noir selon le meilleur contraste avec la couleur de
+// catégorie (4,5:1 au moins pour toutes les couleurs de la palette)
+function badgeTextColor(hex: string): string {
+  const channel = (i: number) => {
+    const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const lum = 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2)
+  return 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.05 ? "#ffffff" : "#000000"
+}
 
 export function TableauDepenses({
   onCreated,
@@ -244,6 +256,11 @@ export function TableauDepenses({
                   </TableCell>
                   <TableCell className="text-sm text-zinc-900">
                     {d.description}
+                    {d.loan && (
+                      <span className="mt-0.5 block text-xs text-zinc-500">
+                        via avance de {d.loan.lenderName}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <span
@@ -253,6 +270,9 @@ export function TableauDepenses({
                       style={{
                         backgroundColor:
                           EXPENSE_CATEGORIES_COLORS[d.category] ?? "#6B7280",
+                        color: badgeTextColor(
+                          EXPENSE_CATEGORIES_COLORS[d.category] ?? "#6B7280"
+                        ),
                       }}
                     >
                       {EXPENSE_CATEGORIES_LABELS[d.category] ?? d.category}

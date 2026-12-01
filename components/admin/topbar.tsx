@@ -42,10 +42,6 @@ const routeMeta: Record<string, RouteMeta> = {
   "/admin/galerie": {
     title: "Galerie",
   },
-  "/admin/contrats": {
-    title: "Contrats",
-    actionLabel: "Nouveau contrat",
-  },
   "/admin/mail-marketing": {
     title: "Mail Marketing",
     actionLabel: "Nouveau contact",

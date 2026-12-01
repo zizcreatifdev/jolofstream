@@ -45,6 +45,16 @@ export type RentabiliteItem = {
   marge: number
 }
 
+// Prêts et avances : dettes à la date du rapport, hors résultat
+export type PretItem = {
+  date: string
+  preteur: string
+  motif: string
+  montant: number
+  rembourse: number
+  resteDu: number
+}
+
 export type CategorieTotal = {
   categorie: string
   montant: number
@@ -258,6 +268,10 @@ export function PdfRapportComptable({
   depenses,
   rentabilite,
   categories,
+  prets = [],
+  totalDettes = 0,
+  dettesParPreteur = [],
+  dateSituation,
   companyName,
   companyAddress,
   generatedAt,
@@ -268,6 +282,10 @@ export function PdfRapportComptable({
   depenses: DepenseItem[]
   rentabilite: RentabiliteItem[]
   categories: CategorieTotal[]
+  prets?: PretItem[]
+  totalDettes?: number
+  dettesParPreteur?: Array<{ preteur: string; resteDu: number }>
+  dateSituation?: string
   companyName: string
   companyAddress: string
   generatedAt: string
@@ -586,6 +604,84 @@ export function PdfRapportComptable({
         >
           * Top 3 projets les plus rentables (en évidence jaune)
         </Text>
+        <Footer companyName={companyName} />
+      </Page>
+
+      {/* Page 5 : Prets et avances (dettes, hors resultat) */}
+      <Page size="A4" style={styles.page}>
+        <Header
+          companyAddress={companyAddress}
+          periode={periode}
+          generatedAt={generatedAt}
+        />
+        <Text style={styles.sectionTitle}>Prêts et avances</Text>
+        <View style={styles.resumeGrid}>
+          <View style={[styles.resumeCard, { width: "100%", borderRight: 0 }]}>
+            <Text style={styles.resumeLabel}>
+              Total des dettes au {dateSituation ?? generatedAt}
+            </Text>
+            <Text style={styles.resumeValue}>{formatFCFAPdf(totalDettes)}</Text>
+            <Text style={styles.logoSub}>
+              Prêts reçus d&apos;associés ou de tiers : n&apos;entrent ni dans les
+              recettes, ni dans les dépenses, ni dans le bénéfice.
+            </Text>
+          </View>
+        </View>
+        {dettesParPreteur.length > 0 && (
+          <View style={{ marginBottom: 14 }}>
+            {dettesParPreteur.map((d, i) => (
+              <View key={`dp-${i}`} style={styles.catRow}>
+                <Text style={styles.catName}>{d.preteur}</Text>
+                <Text style={styles.catValue}>{formatFCFAPdf(d.resteDu)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+        {prets.length === 0 ? (
+          <Text style={styles.emptyText}>Aucun prêt enregistré.</Text>
+        ) : (
+          <View>
+            <View style={styles.tableHeader}>
+              <Text style={[styles.tableHeaderText, { width: 62 }]}>Date</Text>
+              <Text style={[styles.tableHeaderText, { width: 90 }]}>Prêteur</Text>
+              <Text style={[styles.tableHeaderText, { flex: 1 }]}>Motif</Text>
+              <Text style={[styles.tableHeaderText, { width: 70, textAlign: "right" }]}>
+                Montant
+              </Text>
+              <Text style={[styles.tableHeaderText, { width: 70, textAlign: "right" }]}>
+                Remboursé
+              </Text>
+              <Text style={[styles.tableHeaderText, { width: 70, textAlign: "right" }]}>
+                Reste dû
+              </Text>
+            </View>
+            {prets.map((p, i) => (
+              <View
+                key={`pret-${i}`}
+                style={i % 2 === 0 ? styles.tableRow : styles.tableRowAlt}
+              >
+                <Text style={[styles.tableText, { width: 62 }]}>{p.date}</Text>
+                <Text style={[styles.tableText, { width: 90 }]}>{p.preteur}</Text>
+                <Text style={[styles.tableText, { flex: 1 }]}>{p.motif}</Text>
+                <Text style={[styles.tableText, { width: 70, textAlign: "right" }]}>
+                  {formatFCFAPdf(p.montant)}
+                </Text>
+                <Text style={[styles.tableText, { width: 70, textAlign: "right" }]}>
+                  {formatFCFAPdf(p.rembourse)}
+                </Text>
+                <Text style={[styles.tableText, { width: 70, textAlign: "right" }]}>
+                  {formatFCFAPdf(p.resteDu)}
+                </Text>
+              </View>
+            ))}
+            <View style={styles.totalRow}>
+              <Text style={[styles.totalText, { flex: 1 }]}>Total des dettes</Text>
+              <Text style={[styles.totalText, { width: 100, textAlign: "right" }]}>
+                {formatFCFAPdf(totalDettes)}
+              </Text>
+            </View>
+          </View>
+        )}
         <Footer companyName={companyName} />
       </Page>
     </Document>

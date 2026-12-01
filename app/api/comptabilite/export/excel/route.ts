@@ -10,6 +10,12 @@ import {
   recettesByProject,
   sumRecettes,
 } from "@/lib/comptabilite"
+import {
+  LENDER_TYPES,
+  LOAN_METHODS,
+  LOAN_STATUSES,
+  loanTotals,
+} from "@/lib/prets"
 
 export const runtime = "nodejs"
 
@@ -103,7 +109,7 @@ export async function GET(req: NextRequest) {
     const month = monthParam ? Number(monthParam) : null
     const { start, end, label } = periodeRange(year, month)
 
-    const [recettesEntries, expenses, projects] =
+    const [recettesEntries, expenses, projects, loans] =
       await Promise.all([
         // Definition unique des recettes (factures, avoirs, formations)
         loadRecettes(prisma, { gte: start, lt: end }),
@@ -120,6 +126,11 @@ export async function GET(req: NextRequest) {
               select: { amount: true },
             },
           },
+        }),
+        // Prêts et avances : situation à la date du rapport (hors résultat)
+        prisma.loan.findMany({
+          include: { repayments: { orderBy: { date: "asc" } } },
+          orderBy: { date: "asc" },
         }),
       ])
 
@@ -315,6 +326,75 @@ export async function GET(req: NextRequest) {
       rentaHeader.map((h) => h.length)
     )
     XLSX.utils.book_append_sheet(wb, wsRenta, "Rentabilité")
+
+    // Feuille 5 : Prets et avances (dettes, n'entrent pas dans le resultat)
+    const pretsHeader = [
+      "Date",
+      "Prêteur",
+      "Type",
+      "Motif",
+      "Moyen",
+      "Montant",
+      "Remboursé",
+      "Reste dû",
+      "Statut",
+    ]
+    const pretsRows: (string | number)[][] = [
+      [`Situation au ${formatDateFr(now)} : prêts et remboursements, hors recettes et dépenses`],
+      pretsHeader,
+    ]
+    let totalDettes = 0
+    for (const loan of loans) {
+      const t = loanTotals(loan)
+      totalDettes += t.remaining
+      pretsRows.push([
+        formatDateFr(loan.date),
+        loan.lenderName,
+        LENDER_TYPES[loan.lenderType as keyof typeof LENDER_TYPES] ?? loan.lenderType,
+        loan.reason,
+        LOAN_METHODS[loan.method as keyof typeof LOAN_METHODS] ?? loan.method,
+        Math.round(loan.amount),
+        Math.round(t.repaid),
+        Math.round(t.remaining),
+        LOAN_STATUSES[t.status],
+      ])
+    }
+    const pretsEnd = pretsRows.length - 1
+    pretsRows.push([])
+    const rembHeaderRow = pretsRows.length
+    const rembHeader = ["Date", "Prêteur", "Motif du prêt", "Moyen", "Montant", "Note"]
+    pretsRows.push(rembHeader)
+    const rembRows = loans
+      .flatMap((loan) =>
+        loan.repayments.map((r) => ({ loan, r }))
+      )
+      .sort((a, b) => a.r.date.getTime() - b.r.date.getTime())
+    for (const { loan, r } of rembRows) {
+      pretsRows.push([
+        formatDateFr(r.date),
+        loan.lenderName,
+        loan.reason,
+        LOAN_METHODS[r.method as keyof typeof LOAN_METHODS] ?? r.method,
+        Math.round(r.amount),
+        r.note ?? "",
+      ])
+    }
+    const rembEnd = pretsRows.length - 1
+    pretsRows.push([])
+    pretsRows.push(["Total des dettes (FCFA)", Math.round(totalDettes)])
+    const totalRow = pretsRows.length - 1
+
+    const wsPrets = XLSX.utils.aoa_to_sheet(pretsRows)
+    applyHeaderStyle(wsPrets, pretsHeader.length, 1)
+    applyHeaderStyle(wsPrets, rembHeader.length, rembHeaderRow)
+    setNumberFormat(wsPrets, 2, pretsEnd, [5, 6, 7])
+    setNumberFormat(wsPrets, rembHeaderRow + 1, rembEnd, [4])
+    setNumberFormat(wsPrets, totalRow, totalRow, [1])
+    wsPrets["!cols"] = autoSizeColumns(
+      pretsRows.slice(1),
+      pretsHeader.map((h) => h.length)
+    )
+    XLSX.utils.book_append_sheet(wb, wsPrets, "Prêts et avances")
 
     const buffer = XLSX.write(wb, {
       type: "buffer",

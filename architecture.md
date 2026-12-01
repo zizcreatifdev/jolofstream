@@ -131,3 +131,12 @@ Le schema est synchronise a la main : chaque evolution fournit un SQL a executer
 - Rattrapage : lib/image-optimize-server.ts (collectImageRefs, analyzeImages, optimizeImages avec sharp), app/api/maintenance/images/route.ts (POST analyze, optimize par 5, finish ; admins), components/admin/parametres/maintenance-section.tsx (Paramètres > Maintenance)
 - Limites des buckets et des URL signées inchangées : protection finale côté serveur
 
+### Prêts et avances, retrait des Contrats (prompt 9, D-239 à D-246)
+- Modèles : Loan (prêteur associé ou tiers, montant, date, motif, moyen, notes), LoanRepayment (Cascade), Expense.loanId facultatif (SetNull). Migration 20261201120000_v2_p9_prets_retrait_contrats
+- Règles : lib/prets.ts (schémas Zod, reste dû, statut, dettes par prêteur), lib/prets-server.ts (include, sérialisation, nom du prêteur). lib/comptabilite.ts ne lit pas les prêts : ils n'entrent jamais dans le résultat
+- API : /api/prets (GET filtres statut, prêteur, période, et dettes ; POST), /api/prets/[id] (GET, PATCH, DELETE avec dépenses détachées), /api/prets/[id]/remboursements (POST, contrôle du reste dû en transaction), /api/prets/[id]/remboursements/[rid] (DELETE) ; /api/comptabilite/depenses accepte loanId
+- Admin : components/admin/comptabilite/prets-tab.tsx (onglet, carte des dettes, filtres, tableau et cartes mobiles), pret-form.tsx, pret-detail.tsx, prets-shared.tsx ; depense-form.tsx (« Payée avec une avance »), tableau-depenses.tsx (« via avance de »)
+- Exports : feuille « Prêts et avances » (export/excel) et page « Prêts et avances » du rapport PDF (pdf-rapport-comptable.tsx), situation à la date du rapport
+- Contrats : module supprimé (pages, API, composants, lib, email, menus, onglet projet, notification contrat_signe). Redirection 308 de /admin/contrats vers /admin (next.config.js). Données dans la table "ContractArchive" (hors schéma Prisma, lecture directe Supabase)
+- Reçu de formation : pdf-recu-formation.tsx affiche pdf_signature_url dans la case « TAMPON / SIGNATURE »
+

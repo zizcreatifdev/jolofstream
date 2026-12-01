@@ -18,6 +18,8 @@ const expenseSchema = z.object({
   date: z.string().min(1),
   description: z.string().trim().min(1),
   projectId: z.string().optional().or(z.literal("")),
+  // Avance (prêt) qui a servi à payer la dépense, facultative
+  loanId: z.string().optional().or(z.literal("")),
 })
 
 export async function GET(req: NextRequest) {
@@ -56,7 +58,10 @@ export async function GET(req: NextRequest) {
       prisma.expense.count({ where }),
       prisma.expense.findMany({
         where,
-        include: { project: { select: { id: true, title: true } } },
+        include: {
+          project: { select: { id: true, title: true } },
+          loan: { select: { id: true, lenderName: true } },
+        },
         orderBy: { date: "desc" },
         skip: (page - 1) * limit,
         take: limit,
@@ -90,6 +95,12 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json()
     const data = expenseSchema.parse(body)
+    if (data.loanId) {
+      const loan = await prisma.loan.findUnique({ where: { id: data.loanId }, select: { id: true } })
+      if (!loan) {
+        return NextResponse.json({ error: "Avance introuvable" }, { status: 400 })
+      }
+    }
 
     const expense = await prisma.expense.create({
       data: {
@@ -98,6 +109,7 @@ export async function POST(req: NextRequest) {
         date: new Date(data.date),
         description: data.description,
         projectId: data.projectId || null,
+        loanId: data.loanId || null,
         createdBy: session.user.id,
       },
     })

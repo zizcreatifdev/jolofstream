@@ -207,7 +207,7 @@ export async function collectImageRefs(): Promise<ImageRef[]> {
       })
     }
   }
-  // Signature : reprise dans le PDF de contrat, reste en PNG
+  // Signature : reprise dans le reçu de formation (PDF), reste en PNG
   const signature = byKey.get("pdf_signature_url")
   if (inBucket("signatures", signature)) {
     refs.push({

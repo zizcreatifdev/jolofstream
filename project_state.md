@@ -6,6 +6,7 @@
 **Refonte V2 Cinéma TERMINÉE** : prompts 1 à 6 et 6B livrés (D-163 à D-223).
 **Prompt 7 livré (SQL exécuté)** : galerie photos par albums et images d'en-tête des pages (D-224 à D-231). Recette de production à dérouler : docs/recette-v2.md
 **Prompt 8 livré (aucun SQL)** : compression automatique des images et des vidéos du hero, rattrapage des images existantes dans Paramètres > Maintenance (D-232 à D-238). Recette : docs/recette-v2.md, section « Compression des médias »
+**Prompt 9 livré (SQL à exécuter)** : prêts et avances en comptabilité, retrait du module Contrats (données dans la table d'archive ContractArchive), signature sur le reçu de formation (D-239 à D-246). Migration : prisma/migrations/20261201120000_v2_p9_prets_retrait_contrats. Recette : docs/recette-v2.md, section « Prêts et avances »
 
 ## Vue d'ensemble
 - 29 prompts executes (Prompts 00 a 25 + 27 + 28 + 32 + correctif-pwa-icons) + correctif recu formation
@@ -69,11 +70,11 @@ Aucune route bloquante, aucun bouton sans action.
 | §6.1 Projets (avec rentabilite via depenses) | Complet |
 | §6.2 CRM Clients (avec exoneration TVA propagee) | Complet |
 | §6.3 Devis et Factures (BRS/TVA, acompte, avoirs, conversion, PDF) | Complet |
-| §6.4 Comptabilite | Complet (Prompts 16 + 17) - exports Excel/PDF + alertes impayes |
+| §6.4 Comptabilite | Complet (Prompts 16 + 17) - exports Excel/PDF + alertes impayes ; prêts et avances (V2 prompt 9) |
 | §6.5 Formations (sessions, inscriptions, Wave, liste d'attente) | Complet |
 | §6.6 Catalogue offres | Complet |
 | §6.7 Portfolio | Complet |
-| §6.8 Contrats | Complet (Prompt 18) - 5 templates PDF, statuts, integration projets |
+| §6.8 Contrats | Retiré (V2 prompt 9, D-243) : contrats archivés dans ContractArchive |
 | §6.9 Journal + Notifications + Taches + Calendrier | Complet (Prompt 23) - cloche fonctionnelle polling 30s + calendrier mois/semaine |
 | §7 Flux paiement Wave | Complet (admin manuel) |
 | §8 Emails automatiques (7 modeles Resend) | Complet |
@@ -186,7 +187,7 @@ Aucune route bloquante, aucun bouton sans action.
 - Web Push API (28) : VAPID + abonnement + cleanup auto
 - Vrais logos PWA (correctif) : PNG officiels au lieu d'ImageResponse
 - Envoi campagnes Mail Marketing (32) : batch 50, test, statut en_cours_envoi
-- [ ] Stockage Supabase des PDF contrats signes uploads (file_url)
+- [x] Stockage des contrats signés : sans objet, module retiré (V2 prompt 9)
 - [ ] Signatures electroniques integrees (DocuSign / equivalent)
 - [ ] Cron Vercel pour envoi automatique des campagnes planifiees
 - [ ] Cron relances factures impayees automatiques
@@ -206,6 +207,5 @@ Aucune route bloquante, aucun bouton sans action.
 - Restreindre images.remotePatterns (hôte « ** » toujours accepté pour les URL saisies dans l'admin, D-057).
 - CSP stricte une fois les domaines tiers figés (YouTube, Supabase, GA).
 - Cron Vercel : relances automatiques des factures impayées, campagnes planifiées, rappels de paiement des réservations.
-- Stockage des contrats signés et signature électronique.
 - Exécuter docs/recette-v2.md en production et reporter les anomalies.
 - Compression vidéo : vérifier en production sur Safari (macOS et iOS) et Firefox, non testés dans le conteneur (seul Chromium l'a été).

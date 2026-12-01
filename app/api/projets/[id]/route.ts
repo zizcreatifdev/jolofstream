@@ -44,13 +44,11 @@ export async function GET(
         quotes: { orderBy: { createdAt: "desc" } },
         invoices: { orderBy: { createdAt: "desc" } },
         expenses: { orderBy: { date: "desc" } },
-        contracts: { orderBy: { createdAt: "desc" } },
         _count: {
           select: {
             quotes: true,
             invoices: true,
             expenses: true,
-            contracts: true,
           },
         },
       },
@@ -179,7 +177,7 @@ export async function DELETE(
         {
           error: "Impossible de supprimer ce projet.",
           detail:
-            "Des devis, factures ou contrats sont liés à ce projet. Supprimez-les d'abord.",
+            "Des devis ou factures sont liés à ce projet. Supprimez-les d'abord.",
         },
         { status: 409 }
       )

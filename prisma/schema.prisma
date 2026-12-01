@@ -21,7 +21,9 @@ model User {
   quotes            Quote[]
   invoices          Invoice[]
   expenses          Expense[]
-  contracts         Contract[]
+  loansLent         Loan[]              @relation("LoanLender")
+  loansCreated      Loan[]              @relation("LoanCreator")
+  loanRepayments    LoanRepayment[]
   tasks             Task[]              @relation("AssignedTasks")
   createdTasks      Task[]              @relation("CreatedTasks")
   activityLogs      ActivityLog[]
@@ -48,29 +50,27 @@ model Client {
   projects           Project[]
   quotes             Quote[]
   invoices           Invoice[]
-  contracts          Contract[]
   marketingContacts  MarketingContact[]
   quoteRequests      QuoteRequest[]
 }
 
 model Project {
-  id             String     @id @default(cuid())
+  id             String    @id @default(cuid())
   clientId       String
   title          String
   type           String
-  status         String     @default("prospect")
+  status         String    @default("prospect")
   date           DateTime?
   location       String?
   budgetEstimate Float?
   notes          String?
   createdBy      String
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
-  client         Client     @relation(fields: [clientId], references: [id])
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  client         Client    @relation(fields: [clientId], references: [id])
   quotes         Quote[]
   invoices       Invoice[]
   expenses       Expense[]
-  contracts      Contract[]
 }
 
 model Quote {
@@ -157,8 +157,49 @@ model Expense {
   projectId   String?
   createdBy   String
   createdAt   DateTime @default(now())
+  // Avance (prêt) qui a servi à payer cette dépense, facultatif (D-239)
+  loanId      String?
   project     Project? @relation(fields: [projectId], references: [id])
   creator     User     @relation(fields: [createdBy], references: [id])
+  loan        Loan?    @relation(fields: [loanId], references: [id], onDelete: SetNull)
+}
+
+// Prêts et avances (D-239) : dettes envers un associé ou un tiers. Ni recette
+// ni dépense : n'entrent jamais dans le bénéfice ni dans la marge.
+model Loan {
+  id           String          @id @default(cuid())
+  lenderType   String
+  lenderUserId String?
+  lenderName   String
+  amount       Float
+  date         DateTime
+  reason       String
+  method       String
+  notes        String?
+  createdBy    String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  lender       User?           @relation("LoanLender", fields: [lenderUserId], references: [id], onDelete: SetNull)
+  creator      User            @relation("LoanCreator", fields: [createdBy], references: [id])
+  repayments   LoanRepayment[]
+  expenses     Expense[]
+
+  @@index([date])
+}
+
+model LoanRepayment {
+  id        String   @id @default(cuid())
+  loanId    String
+  amount    Float
+  date      DateTime
+  method    String
+  note      String?
+  createdBy String
+  createdAt DateTime @default(now())
+  loan      Loan     @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  creator   User     @relation(fields: [createdBy], references: [id])
+
+  @@index([loanId, date])
 }
 
 // Une session est une cohorte d'un programme de formation. title est
@@ -216,23 +257,6 @@ model PortfolioItem {
   displayOrder Int       @default(0)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
-}
-
-model Contract {
-  id           String    @id @default(cuid())
-  projectId    String
-  clientId     String
-  templateType String
-  status       String    @default("a_envoyer")
-  notes        String?
-  fileUrl      String?
-  signedAt     DateTime?
-  createdBy    String
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  project      Project   @relation(fields: [projectId], references: [id])
-  client       Client    @relation(fields: [clientId], references: [id])
-  creator      User      @relation(fields: [createdBy], references: [id])
 }
 
 model ActivityLog {

@@ -28,6 +28,7 @@ const ENTITY_TYPES = [
   "Quote",
   "Invoice",
   "Expense",
+  "Loan",
   "TrainingSession",
   "TrainingRegistration",
   "Offer",

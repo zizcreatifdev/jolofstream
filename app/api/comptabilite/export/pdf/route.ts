@@ -11,10 +11,12 @@ import {
   sumRecettes,
 } from "@/lib/comptabilite"
 import { PARAM_DEFAULTS } from "@/lib/parametres"
+import { debtsByLender, loanTotals } from "@/lib/prets"
 import {
   PdfRapportComptable,
   type CategorieTotal,
   type DepenseItem,
+  type PretItem,
   type RecetteItem,
   type RentabiliteItem,
 } from "@/components/admin/comptabilite/pdf-rapport-comptable"
@@ -93,7 +95,7 @@ export async function GET(req: NextRequest) {
     const month = monthParam ? Number(monthParam) : null
     const { start, end, label, fileLabel } = periodeRange(year, month)
 
-    const [recettesEntries, expenses, projects, company] =
+    const [recettesEntries, expenses, projects, company, loans] =
       await Promise.all([
         // Definition unique des recettes (factures, avoirs, formations)
         loadRecettes(prisma, { gte: start, lt: end }),
@@ -111,6 +113,11 @@ export async function GET(req: NextRequest) {
           },
         }),
         loadCompany(),
+        // Prêts et avances : situation à la date du rapport (hors résultat)
+        prisma.loan.findMany({
+          include: { repayments: { select: { amount: true } } },
+          orderBy: { date: "asc" },
+        }),
       ])
 
     const totalRecettes = sumRecettes(recettesEntries)
@@ -170,6 +177,19 @@ export async function GET(req: NextRequest) {
       .filter((p) => p.recettes !== 0 || p.depenses > 0)
       .sort((a, b) => b.benefice - a.benefice)
 
+    const prets: PretItem[] = loans.map((loan) => {
+      const t = loanTotals(loan)
+      return {
+        date: formatDateFr(loan.date),
+        preteur: loan.lenderName,
+        motif: loan.reason,
+        montant: loan.amount,
+        rembourse: t.repaid,
+        resteDu: t.remaining,
+      }
+    })
+    const dettes = debtsByLender(loans)
+
     const generatedAt = new Intl.DateTimeFormat("fr-FR", {
       day: "2-digit",
       month: "2-digit",
@@ -192,6 +212,10 @@ export async function GET(req: NextRequest) {
       depenses: depensesItems,
       rentabilite,
       categories,
+      prets,
+      totalDettes: dettes.total,
+      dettesParPreteur: dettes.byLender.map((d) => ({ preteur: d.name, resteDu: d.remaining })),
+      dateSituation: formatDateFr(now),
       companyName: company.companyName,
       companyAddress: company.companyAddress,
       generatedAt,

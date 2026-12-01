@@ -60,7 +60,7 @@ export function BottomNav() {
               href={item.href}
               className={cn(
                 "flex flex-1 flex-col items-center justify-center gap-1 transition-colors duration-150",
-                active ? "text-[#C8151B]" : "text-zinc-500 hover:text-zinc-300"
+                active ? "text-[#C8151B]" : "text-zinc-400 hover:text-zinc-200"
               )}
             >
               <item.Icon className="h-[22px] w-[22px]" />
@@ -73,7 +73,7 @@ export function BottomNav() {
           onClick={() => setOpen(true)}
           className={cn(
             "flex flex-1 flex-col items-center justify-center gap-1 transition-colors duration-150",
-            open ? "text-[#C8151B]" : "text-zinc-500 hover:text-zinc-300"
+            open ? "text-[#C8151B]" : "text-zinc-400 hover:text-zinc-200"
           )}
           aria-label="Ouvrir le menu"
         >

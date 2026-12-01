@@ -26,6 +26,7 @@ import {
 import {
   EXPENSE_CATEGORIES_LABELS,
   EXPENSE_CATEGORY_KEYS,
+  formatFCFA,
 } from "@/lib/comptabilite"
 
 const formSchema = z.object({
@@ -44,11 +45,13 @@ const formSchema = z.object({
   date: z.string().min(1, "Date requise"),
   description: z.string().trim().min(1, "Description requise"),
   projectId: z.string().optional().or(z.literal("")),
+  loanId: z.string().optional().or(z.literal("")),
 })
 
 type FormValues = z.input<typeof formSchema>
 
 type ProjectOption = { id: string; title: string }
+type LoanOption = { id: string; lenderName: string; reason: string; remaining: number; date: string }
 
 export function DepenseForm({
   open,
@@ -60,6 +63,7 @@ export function DepenseForm({
   onSaved: () => void
 }) {
   const [projects, setProjects] = useState<ProjectOption[]>([])
+  const [loans, setLoans] = useState<LoanOption[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
 
@@ -78,11 +82,13 @@ export function DepenseForm({
       date: new Date().toISOString().slice(0, 10),
       description: "",
       projectId: "",
+      loanId: "",
     },
   })
 
   const category = watch("category")
   const projectId = watch("projectId")
+  const loanId = watch("loanId")
 
   useEffect(() => {
     if (!open) return
@@ -93,6 +99,7 @@ export function DepenseForm({
       date: new Date().toISOString().slice(0, 10),
       description: "",
       projectId: "",
+      loanId: "",
     })
     fetch("/api/projets?limit=500", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -108,6 +115,12 @@ export function DepenseForm({
         }
       })
       .catch(() => setProjects([]))
+    fetch("/api/prets", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.loans)) setLoans(data.loans as LoanOption[])
+      })
+      .catch(() => setLoans([]))
   }, [open, reset])
 
   const onSubmit = async (raw: FormValues) => {
@@ -121,6 +134,7 @@ export function DepenseForm({
         body: JSON.stringify({
           ...parsed,
           projectId: parsed.projectId || undefined,
+          loanId: parsed.loanId || undefined,
         }),
       })
       if (!r.ok) {
@@ -149,7 +163,7 @@ export function DepenseForm({
         <SheetHeader className="border-b border-zinc-200 pb-4">
           <SheetTitle>Ajouter une dépense</SheetTitle>
           <SheetDescription>
-            Catégorie, montant, date, description et projet associe optionnel.
+            Catégorie, montant, date, description, projet associé et avance utilisée, facultatifs.
           </SheetDescription>
         </SheetHeader>
 
@@ -241,6 +255,33 @@ export function DepenseForm({
                 ))}
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="dep-loan">Payée avec une avance (facultatif)</Label>
+            <Select
+              value={loanId || "_none"}
+              onValueChange={(v) =>
+                setValue("loanId", v === "_none" ? "" : v, {
+                  shouldDirty: true,
+                })
+              }
+            >
+              <SelectTrigger id="dep-loan">
+                <SelectValue placeholder="Aucune" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_none">Aucune avance</SelectItem>
+                {loans.map((l) => (
+                  <SelectItem key={l.id} value={l.id}>
+                    {l.lenderName} : {l.reason} ({formatFCFA(l.remaining)} restant dû)
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-zinc-500">
+              La dépense compte normalement dans les dépenses ; l&apos;avance reste une dette à rembourser.
+            </p>
           </div>
 
           {serverError && (

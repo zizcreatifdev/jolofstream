@@ -124,7 +124,7 @@ function KpiCard({
               "mt-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
               trend >= 0
                 ? "bg-emerald-50 text-emerald-700"
-                : "bg-red-50 text-red-600"
+                : "bg-red-50 text-red-700"
             )}
           >
             {trend >= 0 ? (

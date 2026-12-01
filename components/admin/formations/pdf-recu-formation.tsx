@@ -1,5 +1,6 @@
 import {
   Document,
+  Image,
   Page,
   StyleSheet,
   Text,
@@ -313,6 +314,13 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
     textAlign: "center",
   },
+  // Signature (PNG transparent) : hauteur maximale de la case entre le libellé
+  // et le nom, proportions conservées, centrée
+  signatureImage: {
+    width: 104,
+    height: 64,
+    objectFit: "contain",
+  },
   signatureSquareName: {
     color: MUTED,
     fontSize: 9,
@@ -414,7 +422,10 @@ export function PdfRecuFormation({
   companyEmail,
   companyPhone,
   companyNinea,
+  signatureUrl,
 }: PdfRecuFormationProps) {
+  const hasSignature =
+    typeof signatureUrl === "string" && /^https?:\/\//.test(signatureUrl)
   const duration = computeDuration(formation.dateStart, formation.dateEnd)
   const dateRange =
     formation.dateStart && formation.dateEnd
@@ -536,6 +547,10 @@ export function PdfRecuFormation({
         <View style={styles.signaturesRow}>
           <View style={[styles.signatureSquare, styles.signatureSquareLeft]}>
             <Text style={styles.signatureSquareLabel}>TAMPON / SIGNATURE</Text>
+            {hasSignature && (
+              // eslint-disable-next-line jsx-a11y/alt-text
+              <Image src={signatureUrl as string} style={styles.signatureImage} />
+            )}
             <Text style={styles.signatureSquareName}>{companyName}</Text>
           </View>
           <View style={[styles.signatureSquare, styles.signatureSquareRight]}>

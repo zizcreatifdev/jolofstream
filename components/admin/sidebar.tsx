@@ -13,7 +13,6 @@ import {
   Package,
   ImageIcon,
   Images,
-  FileSignature,
   Mail,
   Activity,
   CalendarDays,
@@ -71,12 +70,6 @@ export const navGroups: NavGroup[] = [
       { label: "Catalogue offres", href: "/admin/catalogue", icon: Package },
       { label: "Portfolio", href: "/admin/portfolio", icon: ImageIcon },
       { label: "Galerie", href: "/admin/galerie", icon: Images },
-    ],
-  },
-  {
-    title: "Documents",
-    items: [
-      { label: "Contrats", href: "/admin/contrats", icon: FileSignature },
     ],
   },
   {

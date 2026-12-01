@@ -513,7 +513,7 @@ function PdfSection({ params, onSave }: SectionProps) {
           bucket="signatures"
           profile="signature"
           label="Signature / Tampon"
-          hint="Format recommandé : PNG transparent, fond transparent, 400x400px. Le tampon sera affiche en carré sur les documents."
+          hint="Apparaît sur les reçus de formation."
           aspectRatio="square-lg"
         />
       </div>

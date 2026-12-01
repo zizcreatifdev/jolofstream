@@ -36,7 +36,7 @@ export const IMAGE_PROFILES = {
   // Portfolio : photo de la réalisation et miniature personnalisée
   "portfolio-large": { maxSide: 2000, format: "webp", quality: 0.82, targetBytes: 900 * KO, limitBytes: 5 * MO, label: "Photo du portfolio" },
   "portfolio-thumb": { maxSide: 800, format: "webp", quality: 0.82, targetBytes: 250 * KO, limitBytes: 5 * MO, label: "Miniature du portfolio" },
-  // Signature et tampon : repris dans les PDF (contrat), qui ne lisent pas
+  // Signature et tampon : repris dans le reçu de formation (PDF), qui ne lit pas
   // le WebP ; PNG pour garder la transparence
   signature: { maxSide: 1200, format: "png", quality: 1, targetBytes: 500 * KO, limitBytes: 5 * MO, label: "Signature" },
 } as const satisfies Record<string, ImageProfile>

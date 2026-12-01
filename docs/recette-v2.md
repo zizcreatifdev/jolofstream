@@ -145,7 +145,7 @@ Préalables :
 
 ### Images V1 (signature, équipe, avatars, portfolio)
 
-- [ ] Paramètres > Documents PDF : téléverser une signature PNG → aperçu et enregistrement ; elle apparaît, sans fond blanc, sur le PDF d'un contrat.
+- [ ] Paramètres > Documents PDF : téléverser une signature PNG transparente → aperçu et enregistrement ; aide « Apparaît sur les reçus de formation. ». Ouvrir le reçu d'une inscription confirmée : la signature apparaît dans la case « TAMPON / SIGNATURE », sans fond blanc, au-dessus du nom de l'entreprise. Retirer la signature : la case redevient vide.
 - [ ] Portfolio : ajouter une photo → téléversement direct (URL signée), réalisation visible après publication.
 
 ### Témoignages
@@ -167,12 +167,24 @@ Préalables :
 - [ ] « Optimiser N images » puis confirmer : la progression avance par lots, le message final indique le nombre d'images et le gain. Vérifier sur le site que les images s'affichent toujours, puis dans Supabase que les anciens fichiers ont disparu. Relancer « Analyser » : « Aucune image à optimiser ».
 - [ ] Journal d'activité : une ligne « Images optimisées : N, gain X ».
 
+## Prêts et avances
+
+- [ ] Noter les chiffres de Comptabilité (recettes, dépenses, bénéfice, marge, période « Cette année »).
+- [ ] Comptabilité > Prêts et avances > Nouveau prêt : type Tiers, nom « Comptable, M. X », 50 000 FCFA, motif « Avance pour achat de câbles », moyen Espèces. La carte « Dettes envers associés et tiers » affiche 50 000 FCFA, mention « N'entre pas dans le bénéfice ».
+- [ ] Onglet Dépenses > Ajouter : 50 000 FCFA, « Payée avec une avance » = ce prêt. La ligne affiche « via avance de Comptable, M. X » ; la dépense compte une seule fois dans les dépenses.
+- [ ] Ouvrir le prêt : la dépense apparaît dans « Dépenses payées avec cette avance ». Enregistrer un remboursement de 20 000 FCFA (montant pré-rempli à 50 000) : reste dû 30 000. Tenter 40 000 : refus « Le remboursement dépasse le reste dû (30 000 FCFA). ». Rembourser 30 000 : statut « Remboursé », dette totale à 0.
+- [ ] Recettes, bénéfice et marge sont identiques aux chiffres notés ; seules les dépenses ont augmenté de 50 000 (la dépense réelle), le prêt et ses remboursements n'ont rien changé.
+- [ ] Créer un prêt d'un associé (liste des administrateurs) : il apparaît sous son nom dans le détail par prêteur.
+- [ ] Exporter Excel : feuille « Prêts et avances » (prêts, remboursements, total des dettes) ; les autres feuilles sont inchangées. Exporter PDF : dernière page « Prêts et avances » avec le total des dettes à la date du rapport.
+- [ ] Supprimer le prêt du tiers : ses remboursements disparaissent, la dépense reste (sans mention d'avance).
+- [ ] Journal d'activité, filtre « Loan » : création, remboursements et suppression journalisés.
+
 ## Admin : modules métier (non-régression)
 
 - [ ] Connexion admin1 et admin2, déconnexion.
 - [ ] Devis : créer, envoyer par email (email reçu, PDF lisible avec accents), convertir en facture.
 - [ ] Facture : marquer payée, relancer une facture impayée (email reçu), créer un avoir.
-- [ ] Contrats : générer un PDF (zones de signature en trait plein), envoyer par email.
+- [ ] Module Contrats retiré : plus d'entrée « Contrats » dans le menu (ordinateur et mobile), plus d'onglet ni de bouton « Nouveau contrat » sur une fiche projet ; l'adresse /admin/contrats ouvre la vue d'ensemble.
 - [ ] Comptabilité : exports Excel (onglet « Résumé ») et PDF lisibles.
 - [ ] Mail marketing : envoyer une campagne de test → liens du message vers jolofstream.com, clic compté dans les statistiques ; lien de désabonnement → page « Désabonnement confirmé ».
 - [ ] Ancien email de campagne (envoyé avant P6) : le lien de désabonnement fonctionne toujours.
@@ -181,7 +193,7 @@ Préalables :
 ## Emails et Resend
 
 - [ ] Resend > Logs : chaque email de la recette apparaît « Delivered » (aucun « Bounced » ni « Failed »), expéditeur sur le domaine vérifié.
-- [ ] Ouvrir chaque type d'email reçu (accusé de devis, inscription, liste d'attente, place libérée, relance de paiement, paiement confirmé, devis, facture, relance facture, contrat, campagne) → accents corrects, aucun tiret long, liens absolus vers https://jolofstream.com.
+- [ ] Ouvrir chaque type d'email reçu (accusé de devis, inscription, liste d'attente, place libérée, relance de paiement, paiement confirmé, devis, facture, relance facture, campagne) → accents corrects, aucun tiret long, liens absolus vers https://jolofstream.com.
 
 ## Après la recette
 

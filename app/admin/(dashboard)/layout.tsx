@@ -26,7 +26,7 @@ export default async function DashboardLayout({
     <Providers>
       <div className="flex min-h-screen bg-zinc-50">
         <Sidebar />
-        <div className="flex min-h-screen flex-1 flex-col lg:ml-[240px]">
+        <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-[240px]">
           <Topbar />
           <main className="flex-1 overflow-y-auto p-4 pb-20 lg:p-6 lg:pb-6">
             {children}

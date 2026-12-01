@@ -9,7 +9,6 @@ import {
   CheckCheck,
   CheckSquare,
   CreditCard,
-  FileCheck,
   UserPlus,
 } from "lucide-react"
 
@@ -38,7 +37,6 @@ const ICONS: Record<string, typeof Bell> = {
   nouvelle_inscription: UserPlus,
   paiement_confirme: CreditCard,
   facture_impayee: AlertCircle,
-  contrat_signe: FileCheck,
   tache_assignee: CheckSquare,
 }
 

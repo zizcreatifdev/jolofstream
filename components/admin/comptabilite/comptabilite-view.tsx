@@ -44,6 +44,7 @@ import {
 import { TableauDepenses } from "@/components/admin/comptabilite/tableau-depenses"
 import { TableauRecettes } from "@/components/admin/comptabilite/tableau-recettes"
 import { TableauRentabilite } from "@/components/admin/comptabilite/tableau-rentabilite"
+import { PretsTab } from "@/components/admin/comptabilite/prets-tab"
 import { formatFCFA } from "@/lib/comptabilite"
 
 type ImpayeRow = {
@@ -153,7 +154,7 @@ async function downloadFromUrl(url: string, fallbackName: string) {
 export function ComptabiliteView() {
   const [resume, setResume] = useState<Resume>(emptyResume())
   const [loadingResume, setLoadingResume] = useState(true)
-  const [tab, setTab] = useState<"depenses" | "recettes" | "rentabilite">(
+  const [tab, setTab] = useState<"depenses" | "recettes" | "rentabilite" | "prets">(
     "depenses"
   )
   const [formOpen, setFormOpen] = useState(false)
@@ -281,14 +282,17 @@ export function ComptabiliteView() {
       <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="w-full sm:w-48">
-            <label className="block text-xs font-medium uppercase tracking-wider text-zinc-500">
+            <label
+              htmlFor="compta-periode"
+              className="block text-xs font-medium uppercase tracking-wider text-zinc-500"
+            >
               Période
             </label>
             <Select
               value={periode}
               onValueChange={(v) => setPeriode(v as Periode)}
             >
-              <SelectTrigger className="mt-1">
+              <SelectTrigger id="compta-periode" className="mt-1">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -334,7 +338,7 @@ export function ComptabiliteView() {
                 setAlertResult(null)
                 setAlertDialogOpen(true)
               }}
-              className="bg-orange-500 text-white hover:bg-orange-600"
+              className="bg-orange-700 text-white hover:bg-orange-800"
             >
               <AlertCircle className="mr-1.5 h-4 w-4" />
               Envoyer alertes impayés ({impayesCount})
@@ -356,10 +360,10 @@ export function ComptabiliteView() {
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-zinc-200 bg-white p-5 lg:col-span-2">
+        <div className="min-w-0 rounded-xl border border-zinc-200 bg-white p-5 lg:col-span-2">
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="text-base font-semibold text-zinc-900">
-              Evolution mensuelle
+              Évolution mensuelle
             </h2>
             <p className="text-xs text-zinc-500">12 derniers mois</p>
           </div>
@@ -372,7 +376,7 @@ export function ComptabiliteView() {
             />
           )}
         </div>
-        <div className="rounded-xl border border-zinc-200 bg-white p-5">
+        <div className="min-w-0 rounded-xl border border-zinc-200 bg-white p-5">
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="text-base font-semibold text-zinc-900">
               Dépenses par catégorie
@@ -404,11 +408,11 @@ export function ComptabiliteView() {
                 {resume.factures_impayees.liste.slice(0, 5).map((f) => (
                   <li
                     key={f.id}
-                    className="flex items-center justify-between gap-3 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs"
                   >
                     <Link
                       href={`/admin/devis-factures`}
-                      className="truncate font-medium text-orange-900 hover:underline"
+                      className="min-w-0 truncate font-medium text-orange-900 hover:underline"
                     >
                       {f.reference}
                       <span className="ml-1.5 font-normal text-orange-700">
@@ -447,13 +451,14 @@ export function ComptabiliteView() {
       <Tabs
         value={tab}
         onValueChange={(v) =>
-          setTab(v as "depenses" | "recettes" | "rentabilite")
+          setTab(v as "depenses" | "recettes" | "rentabilite" | "prets")
         }
       >
-        <TabsList className="bg-zinc-100">
-          <TabsTrigger value="depenses">Dépenses</TabsTrigger>
-          <TabsTrigger value="recettes">Recettes</TabsTrigger>
-          <TabsTrigger value="rentabilite">Rentabilité par projet</TabsTrigger>
+        <TabsList className="h-auto flex-wrap justify-start bg-zinc-100">
+          <TabsTrigger value="depenses" className="min-h-[44px]">Dépenses</TabsTrigger>
+          <TabsTrigger value="recettes" className="min-h-[44px]">Recettes</TabsTrigger>
+          <TabsTrigger value="rentabilite" className="min-h-[44px]">Rentabilité par projet</TabsTrigger>
+          <TabsTrigger value="prets" className="min-h-[44px]">Prêts et avances</TabsTrigger>
         </TabsList>
         <TabsContent value="depenses" className="mt-4">
           <TableauDepenses
@@ -469,6 +474,9 @@ export function ComptabiliteView() {
             key={`recettes-${refreshKey}-${periode}`}
             range={{ from: periodeRange.from, to: periodeRange.to }}
           />
+        </TabsContent>
+        <TabsContent value="prets" className="mt-4">
+          <PretsTab onChanged={() => setRefreshKey((k) => k + 1)} />
         </TabsContent>
         <TabsContent value="rentabilite" className="mt-4">
           <TableauRentabilite
@@ -499,7 +507,7 @@ export function ComptabiliteView() {
             <Button
               onClick={handleSendAlerts}
               disabled={sendingAlerts}
-              className="bg-orange-500 text-white hover:bg-orange-600"
+              className="bg-orange-700 text-white hover:bg-orange-800"
             >
               {sendingAlerts ? "Envoi..." : "Confirmer l'envoi"}
             </Button>

@@ -6,7 +6,6 @@ export type NotificationType =
   | "nouvelle_inscription"
   | "paiement_confirme"
   | "facture_impayee"
-  | "contrat_signe"
   | "tache_assignee"
 
 export type CreateNotificationInput = {

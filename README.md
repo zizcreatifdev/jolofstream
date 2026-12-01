@@ -13,10 +13,15 @@ git clone <repo>
 cd jolofstream
 npm install               # postinstall execute prisma generate
 cp .env.vercel.example .env.local   # puis remplir les valeurs reelles
-npx prisma db push        # cree les tables Supabase
+npx prisma db push        # cree les tables Supabase (base neuve uniquement, voir ci-dessous)
 npx prisma db seed        # 2 comptes admin + 4 offres catalogue + parametres
 npm run dev
 ```
+
+Base existante : appliquer les fichiers `prisma/migrations/*/migration.sql` dans
+l'editeur SQL Supabase plutot que `prisma db push`. La table d'archive
+`ContractArchive` (contrats du module retire, D-244) n'est pas dans le schema
+Prisma : si `prisma db push` propose de la supprimer, refuser.
 
 ## Variables d'environnement
 

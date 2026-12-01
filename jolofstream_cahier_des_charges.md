@@ -42,7 +42,7 @@ Jolof Stream est une entreprise individuelle sénégalaise spécialisée dans la
 Remplacer la gestion informelle (fichiers épars, échanges WhatsApp, devis Google Docs) par une plateforme centralisée composée de :
 
 - **Un site public** : vitrine, génération de leads, inscriptions formations
-- **Un dashboard admin** : gestion complète de l'entreprise (CRM, finance, projets, formations, contrats, catalogue, mail marketing)
+- **Un dashboard admin** : gestion complète de l'entreprise (CRM, finance, projets, formations, catalogue, mail marketing)
 
 ### 1.3 Trois objectifs à égalité pour le site public
 
@@ -227,7 +227,7 @@ Services
   └── Portfolio
 
 Documents
-  └── Contrats
+  └── Contrats (retiré le 1er décembre 2026, voir 6.8)
 
 Communication
   └── Mail Marketing
@@ -268,7 +268,7 @@ Widgets :
 - Date, lieu, budget estimé
 - Checklist technique personnalisable (équipements, intervenants, notes)
 - Dépenses attachées au projet (pour calcul de rentabilité)
-- Documents liés : contrat, devis, facture, briefs, livrables
+- Documents liés : devis, facture, briefs, livrables
 - Notes internes collaboratives
 
 **Vue liste :**
@@ -408,6 +408,15 @@ Délai paramétrable dans **Paramètres → Devis & Factures**. Email de relance
 **Saisie d'une dépense :**
 - Catégorie, montant, date, description
 - Projet associé (optionnel) → pour calcul de rentabilité par projet
+- Avance utilisée (optionnel) : « Payée avec une avance », lien vers un prêt de la rubrique Prêts et avances
+
+**Prêts et avances :**
+- Un prêt reçu (d'un associé, choisi parmi les utilisateurs admin, ou d'un tiers, nom libre) et son remboursement ne sont ni des recettes ni des dépenses : ce sont des dettes. Ils n'entrent jamais dans les recettes, les dépenses, le bénéfice ni la marge.
+- Saisie d'un prêt : prêteur, montant, date, motif (200 caractères), moyen (Wave, espèces, virement, autre), notes
+- Remboursements en une ou plusieurs fois ; un remboursement ne peut pas dépasser le reste dû ; statut calculé « En cours » ou « Remboursé »
+- Indicateur « Dettes envers associés et tiers » (total des restes dus, détail par prêteur), affiché à part des indicateurs de résultat
+- Suppression d'un prêt : ses remboursements sont supprimés, les dépenses liées sont conservées et détachées
+- Exports : feuille Excel « Prêts et avances » et section du rapport PDF (total des dettes à la date du rapport)
 
 **Exports :**
 - Export Excel (données brutes)
@@ -477,19 +486,7 @@ Toute modification du catalogue se répercute immédiatement sur le site public.
 
 ### 6.8 Module Contrats
 
-**Bibliothèque de modèles :**
-- Contrat de prestation de services
-- Contrat CEO Content Package (forfaits récurrents)
-- Contrat de formation
-- Accord de confidentialité (NDA)
-
-**Génération d'un contrat :**
-- Choisir un modèle → sélectionner un projet → le contrat se pré-remplit avec les infos du projet et du client
-- Export PDF
-
-**Statuts :** À envoyer → Signé → Archivé
-
-**Stockage :** Upload des documents signés sur Supabase Storage, liés à la fiche projet et client.
+Module retiré le 1er décembre 2026 sur décision du product owner : le devis accepté et les CGV servent de cadre contractuel. Les contrats déjà créés sont conservés en lecture seule dans la table d'archive « ContractArchive » (Supabase). La signature de l'entreprise (Paramètres > Documents PDF) apparaît désormais sur les reçus de formation.
 
 ### 6.9 Module Journal d'Activité
 
@@ -665,7 +662,7 @@ Section accessible depuis le bas de la sidebar. 7 sous-sections.
 | Logo | Upload PNG/SVG - apparaît sur les PDF et le site |
 | Signature / tampon | Upload image - apparaît sur les PDF |
 
-Ces infos alimentent : les devis, factures, contrats, mentions légales, footer du site.
+Ces infos alimentent : les devis, factures, reçus, mentions légales, footer du site.
 
 ### 10.2 Mon profil
 
@@ -823,7 +820,16 @@ invoice_lines
 -- Dépenses
 expenses
   id, category, amount, date, description,
-  project_id (nullable), created_by, created_at
+  project_id (nullable), loan_id (nullable), created_by, created_at
+
+-- Prêts et avances (dettes, hors résultat)
+loans
+  id, lender_type (associe|tiers), lender_user_id (nullable),
+  lender_name, amount, date, reason, method, notes,
+  created_by, created_at, updated_at
+
+loan_repayments
+  id, loan_id, amount, date, method, note, created_by, created_at
 
 -- Sessions de formation
 training_sessions
@@ -844,11 +850,9 @@ portfolio_items
   media_type (photo|youtube), media_url,
   published (boolean), display_order, created_at, updated_at
 
--- Contrats
-contracts
-  id, project_id, client_id, template_type,
-  status (à_envoyer|signé|archivé),
-  file_url, signed_at, created_by, created_at, updated_at
+-- Contrats : module retiré (6.8), table remplacée par l'archive en
+-- lecture seule contract_archive (mêmes colonnes, plus project_name,
+-- client_name, creator_name, archived_at)
 
 -- Journal d'activité
 activity_logs
@@ -948,7 +952,7 @@ settings
 
 ### Phase 3 - Documents & Contrats
 
-- Module Contrats (modèles, génération, stockage)
+- Module Contrats (modèles, génération, stockage) : retiré le 1er décembre 2026 (voir 6.8)
 - Calendrier partagé complet
 - Statistiques mail marketing (taux ouverture, clics)
 

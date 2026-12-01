@@ -56,6 +56,13 @@ const nextConfig = {
       },
     ]
   },
+  // Module Contrats retiré (D-243) : anciens liens vers l'accueil de l'admin
+  async redirects() {
+    return [
+      { source: "/admin/contrats", destination: "/admin", permanent: true },
+      { source: "/admin/contrats/:path*", destination: "/admin", permanent: true },
+    ]
+  },
 }
 
 module.exports = nextConfig
